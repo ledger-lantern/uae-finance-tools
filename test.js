@@ -89,6 +89,14 @@ assert.strictEqual(aged.overdue[0].days, 147);
 assert.strictEqual(AGE.ageing(read('sample-invoices.csv'), '2026-08-01', 30).total, 315000, 'later invoices left out');
 assert.ok(AGE.ageing('customer,amount\nA,1', '2026-01-01', 30).errors.length);
 assert.ok(AGE.toCsv(aged).endsWith('"Total",11025.00,21000.00,7600.00,4725.00,3150.00,47500.00\n'));
+const custom = AGE.ageing(read('sample-invoices.csv'), '2026-12-26', 30, [15, 45, 120]);
+assert.deepStrictEqual(custom.errors, []);
+assert.deepStrictEqual(custom.labels, ['Not yet due', '1–15 days', '16–45 days', '46–120 days', 'Over 120 days']);
+assert.strictEqual(custom.total, aged.total);
+assert.notDeepStrictEqual(custom.bands, aged.bands);
+assert.ok(AGE.toCsv(custom).startsWith('customer,not_yet_due,days_1_15,days_16_45,days_46_120,over_120_days,total\n'));
+assert.ok(AGE.ageing(read('sample-invoices.csv'), '2026-12-26', 30, [60, 30, 90]).errors.length, 'limits must increase');
+assert.ok(AGE.ageing(read('sample-invoices.csv'), '2026-12-26', 30, [30, 60, NaN]).errors.length, 'limits must be numbers');
 
 const PREPAY = require('./prepayment');
 const plan = PREPAY.schedule({ amount: '12,000', start: '2027-01-15', end: '2028-01-14', method: 'days' });

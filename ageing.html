@@ -33,6 +33,11 @@
   <div><label for="asof">Age the invoices as at</label><input type="date" id="asof"></div>
   <div><label for="terms">Credit days if due_date is blank</label><input type="number" id="terms" min="0" step="1" value="30"></div>
 </div>
+<div class="pair">
+  <div><label for="b1">Age band limits in days</label><input type="number" id="b1" min="1" step="1" value="30"></div>
+  <div><label for="b2">Second limit</label><input type="number" id="b2" min="1" step="1" value="60"></div>
+  <div><label for="b3">Third limit</label><input type="number" id="b3" min="1" step="1" value="90"></div>
+</div>
 <div class="actions"><button type="button" class="quiet" id="example">Use sample data</button><a href="sample-invoices.csv" download>Download the sample CSV</a></div>
 </section>
 <section class="sheet results" id="results" aria-label="Result" aria-live="polite">
@@ -67,7 +72,7 @@ function show() {
   out.replaceChildren();
   if (text === null) return out.append(empty('Choose your invoice list, or try the sample data, to see the ageing.'));
   const terms = $('terms').value === '' ? 30 : Number($('terms').value);
-  const r = AGEING.ageing(text, $('asof').value, terms);
+  const r = AGEING.ageing(text, $('asof').value, terms, ['b1', 'b2', 'b3'].map((id) => Number($(id).value)));
   r.errors.forEach((m) => out.append(message(m, 'error')));
   if (r.errors.length) return;
   r.warnings.forEach((m) => out.append(message(m, 'warn')));
@@ -77,7 +82,7 @@ function show() {
 
   const rows = r.customers.map((c) => [c.name, ...c.bands.map(money), money(c.total)]);
   rows.push(['Total', ...r.bands.map(money), money(r.total)]);
-  out.append(el('h3', 'By customer'), table('Ageing by customer', ['Customer', ...AGEING.BANDS, 'Total'], rows,
+  out.append(el('h3', 'By customer'), table('Ageing by customer', ['Customer', ...r.labels, 'Total'], rows,
     { numeric: [1, 2, 3, 4, 5, 6], rowClass: (i) => (i === rows.length - 1 ? 'sum' : '') }));
 
   if (!r.overdue.length) return;
@@ -92,6 +97,7 @@ $('file').addEventListener('change', async (event) => {
 });
 $('asof').addEventListener('input', show);
 $('terms').addEventListener('input', show);
+['b1', 'b2', 'b3'].forEach((id) => $(id).addEventListener('input', show));
 $('example').addEventListener('click', async () => {
   try { text = await sample('sample-invoices.csv'); $('file').value = ''; show(); }
   catch (e) { $('results').replaceChildren(message('The sample cannot load from a saved copy. Download it and choose it above.', 'error')); }
