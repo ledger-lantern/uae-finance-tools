@@ -1,0 +1,8 @@
+type,category,emirate,net_amount,vat_amount,recoverable_vat,reference
+sale,standard,Dubai,10000.00,500.00,,SAMPLE-S1
+sale,standard,Sharjah,2000.00,100.00,,SAMPLE-S2
+sale,standard,Dubai,-500.00,-25.00,,SAMPLE-CN1
+sale,zero,,3000.00,0,,SAMPLE-S3
+purchase,standard,,4000.00,200.00,,SAMPLE-P1
+purchase,standard,,600.00,30.00,0,SAMPLE-P2
+purchase,reverse_charge,,1000.00,50.00,,SAMPLE-P3
