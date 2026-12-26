@@ -53,14 +53,24 @@
     return n === null || n < 0 ? null : -n;
   }
 
-  // YYYY-MM-DD or DD/MM/YYYY to a day number; null if the date does not exist.
+  const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  const MONTH_NAMES = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+
+  // YYYY-MM-DD, DD/MM/YYYY or DD-Mon-YYYY (month name short or full) to a day number; null if the date does not exist.
   function parseDate(text) {
     let y, m, d, r = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(text || '');
     if (r) { y = +r[1]; m = +r[2]; d = +r[3]; }
     else {
       r = /^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/.exec(text || '');
-      if (!r) return null;
-      d = +r[1]; m = +r[2]; y = +r[3];
+      if (r) { d = +r[1]; m = +r[2]; y = +r[3]; }
+      else {
+        r = /^(\d{1,2})[- ]([a-z]+)[- ](\d{4})$/i.exec(String(text || '').trim());
+        if (!r) return null;
+        const name = r[2].toLowerCase();
+        m = MONTH_NAMES.includes(name) ? MONTH_NAMES.indexOf(name) + 1 : name === 'sept' ? 9 : MONTHS.indexOf(name) + 1;
+        if (!m) return null;
+        d = +r[1]; y = +r[3];
+      }
     }
     const date = new Date(Date.UTC(y, m - 1, d));
     if (date.getUTCFullYear() !== y || date.getUTCMonth() !== m - 1 || date.getUTCDate() !== d) return null;
