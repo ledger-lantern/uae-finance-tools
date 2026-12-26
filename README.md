@@ -38,6 +38,27 @@ Each CSV tool has a sample file you can copy.
 
 Dates are `YYYY-MM-DD` or `DD/MM/YYYY`.
 
+## Use the calculations in your own code
+
+The calculations have no dependencies and run in Node or the browser.
+
+```sh
+npm install github:ledger-lantern/uae-finance-tools
+```
+
+```js
+const { gratuity, vat, words } = require('uae-finance-tools');
+
+gratuity.calculate({ basic: '10000', start: '2021-01-01', end: '2026-12-31' }).amount;
+// 4500000 fils, which is AED 45,000.00
+
+vat.splitVat(105000, true);
+// { net: 100000, vat: 5000, gross: 105000 }  (a total that includes VAT)
+
+words.inWords('1250.50', 'AED').text;
+// 'UAE Dirhams One Thousand Two Hundred Fifty and Fifty Fils Only'
+```
+
 ## Limits
 
 These are working aids, not legal or tax advice. Each page says how its figures are worked out and what it leaves out. Tax and labour rules were last checked in December 2026.
@@ -48,7 +69,13 @@ Download the files and open `index.html`. The "Use sample data" buttons need a w
 
 ## Contributing
 
-Found a mistake or want a tool added? Open an issue or a pull request. Calculations live in their own `.js` files, each with tests in `test.js`.
+Found a mistake or want a tool added? See [CONTRIBUTING.md](CONTRIBUTING.md), or pick up an [open issue](https://github.com/ledger-lantern/uae-finance-tools/issues).
+
+## Other projects
+
+- [Pocket Ledger](https://github.com/ledger-lantern/pocket-ledger), an expense tracker that keeps everything on your device
+- [Tide](https://github.com/ledger-lantern/tide), a small sailing game
+- [Living World](https://github.com/ledger-lantern/living-world), an early 3D life game
 
 ## Licence
 

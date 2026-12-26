@@ -1,0 +1,14 @@
+{
+  "name": "uae-finance-tools",
+  "version": "1.0.0",
+  "description": "UAE gratuity, VAT, corporate tax estimate, bank reconciliation, invoice ageing and prepayment calculations. No dependencies.",
+  "keywords": ["uae", "vat", "corporate-tax", "gratuity", "accounting", "bank-reconciliation"],
+  "license": "MIT",
+  "author": "ledger-lantern",
+  "homepage": "https://ledger-lantern.github.io/uae-finance-tools/",
+  "repository": { "type": "git", "url": "git+https://github.com/ledger-lantern/uae-finance-tools.git" },
+  "bugs": "https://github.com/ledger-lantern/uae-finance-tools/issues",
+  "main": "index.js",
+  "files": ["index.js", "money.js", "vat.js", "gratuity.js", "corporate-tax.js", "reconcile.js", "ageing.js", "prepayment.js", "words.js"],
+  "scripts": { "test": "node test.js" }
+}
