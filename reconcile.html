@@ -3,65 +3,100 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bank Reconciliation</title>
+<title>Bank reconciliation – UAE finance tools</title>
+<meta name="description" content="Match a bank statement to your books and see what is missing from each.">
+<meta name="theme-color" content="#12352a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bank reconciliation – UAE finance tools">
+<meta property="og:description" content="Match a bank statement to your books and see what is missing from each.">
+<meta property="og:url" content="https://ledger-lantern.github.io/uae-finance-tools/reconcile.html">
+<meta property="og:image" content="https://ledger-lantern.github.io/uae-finance-tools/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<p><a href="index.html">&larr; All tools</a></p>
-<h1>Bank Reconciliation</h1>
-<p>Choose two CSV files. Each needs a <code>date</code> column and either <code>amount</code> (money in positive, money out negative) or <code>money_in</code> and <code>money_out</code>. A <code>description</code> column is optional. Dates are YYYY-MM-DD or DD/MM/YYYY.</p>
-<p>Examples: <a href="sample-bank.csv" download>sample-bank.csv</a> and <a href="sample-books.csv" download>sample-books.csv</a></p>
-<label for="bank">Bank statement</label>
-<input type="file" id="bank" accept=".csv,text/csv">
-<label for="books">Your books</label>
-<input type="file" id="books" accept=".csv,text/csv">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+  <a class="brand" href="index.html"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M9 4.6a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 7.4h10l-1.3-2.6H8.3z" fill="currentColor"/><rect x="7.3" y="8.4" width="9.4" height="10.2" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 10.4c1.7 1.8 2.3 3.1 2.3 4.2a2.3 2.3 0 0 1-4.6 0c0-1.1.6-2.4 2.3-4.2z" fill="#eeb54a"/><path d="M6.2 20h11.6v1.8H6.2z" fill="currentColor"/></svg><span>UAE finance tools</span></a>
+  <a class="source" href="https://github.com/ledger-lantern/uae-finance-tools">Code on GitHub</a>
+</div></header>
+<nav class="switcher" aria-label="Tools"><ul class="wrap"><li><a href="index.html">All tools</a></li><li><a href="corporate-tax.html">Corporate tax</a></li><li><a href="vat-calculator.html">VAT</a></li><li><a href="vat-summary.html">VAT return</a></li><li><a href="gratuity.html">Gratuity</a></li><li><a href="reconcile.html" aria-current="page">Reconciliation</a></li><li><a href="ageing.html">Ageing</a></li><li><a href="prepayment.html">Prepayments</a></li><li><a href="words.html">Amount in words</a></li></ul></nav>
+<main id="main" class="wrap">
+<h1>Bank reconciliation</h1>
+<p class="lead">Match a bank statement to your books and see what is missing from each.</p>
+<noscript><p class="msg error">This tool needs JavaScript to be switched on.</p></noscript>
+<div class="work stack">
+<section class="sheet inputs" aria-label="Your details">
+<div class="pair files">
+  <label class="drop" for="bank"><span>Bank statement CSV<span class="hint">Choose a file or drop it here</span></span><input type="file" id="bank" accept=".csv,text/csv"></label>
+  <label class="drop" for="books"><span>Books CSV<span class="hint">Choose a file or drop it here</span></span><input type="file" id="books" accept=".csv,text/csv"></label>
+</div>
 <label for="days">Match entries up to this many days apart</label>
-<input type="number" id="days" min="0" step="1" value="3">
-<div id="messages" aria-live="polite"></div>
-<div id="result"></div>
-<p><small>Matches need the same amount. Check the matched list too: two equal amounts can be paired wrongly.</small></p>
-<script src="vat.js"></script>
+<input type="number" id="days" min="0" step="1" value="3" style="max-width: 9rem">
+<div class="actions"><button type="button" class="quiet" id="example">Use sample data</button><a href="sample-bank.csv" download>Sample bank CSV</a><a href="sample-books.csv" download>Sample books CSV</a></div>
+</section>
+<section class="sheet results" id="results" aria-label="Result" aria-live="polite">
+<p class="empty">Choose both files, or try the sample data, to see what matches.</p>
+</section>
+</div>
+<section class="how">
+<h2>How it is worked out</h2>
+<ul>
+  <li>Each file needs a <code>date</code> column (YYYY-MM-DD or DD/MM/YYYY) and either <code>amount</code> (money in positive, money out negative) or <code>money_in</code> and <code>money_out</code>. A <code>description</code> column is optional.</li>
+  <li>Entries match when the amount is exactly the same and the dates are close enough. The nearest date wins, then the most words in common.</li>
+  <li>Check the matched list too: two equal amounts can be paired the wrong way round.</li>
+</ul>
+</section>
+</main>
+<footer class="site-foot"><div class="wrap">
+  <p>Your figures and files stay in your browser. Nothing is uploaded.</p>
+  <p>These tools give estimates to help you check your work. They are not legal or tax advice. Tax and labour rules were last checked in December 2026.</p>
+  <p>Free and open source under the MIT licence: <a href="https://github.com/ledger-lantern/uae-finance-tools">code on GitHub</a>.</p>
+</div></footer>
+<script src="money.js"></script>
 <script src="reconcile.js"></script>
+<script src="app.js"></script>
 <script>
-  const el = (tag, text, cls) => {
-    const node = document.createElement(tag);
-    if (text !== undefined) node.textContent = text;
-    if (cls) node.className = cls;
-    return node;
+const { $, el, line, total, empty, message, aed, money, table, actions, downloadLink, printButton, sample } = UI;
+let texts = null;
+
+function show() {
+  const out = $('results');
+  out.replaceChildren();
+  if (!texts) return out.append(empty('Choose both files, or try the sample data, to see what matches.'));
+  const days = $('days').value;
+  const r = RECON.reconcile(texts[0], texts[1], days === '' ? 3 : Number(days));
+  if (r.errors.length) return r.errors.forEach((m) => out.append(message(m, 'error')));
+  out.append(line('Bank total', aed(r.totals.bank)), line('Books total', aed(r.totals.books)), total('Difference', aed(r.totals.difference)));
+  out.append(actions(downloadLink('Download results (CSV)', 'reconciliation.csv', RECON.toCsv(r)), printButton()));
+  const section = (title, heads, rows, numeric) => {
+    out.append(el('h3', title + ' (' + rows.length + ')'));
+    if (rows.length) out.append(table(title, heads, rows, { numeric }));
   };
-  function table(title, heads, rows, result) {
-    result.append(el('h2', title + ' (' + rows.length + ')'));
-    if (!rows.length) return;
-    const wrap = el('div', undefined, 'scroll'), t = el('table'), head = el('tr');
-    heads.forEach((h) => head.append(el('th', h, h.startsWith('Amount') ? 'num' : '')));
-    t.append(head);
-    rows.forEach((cells) => {
-      const tr = el('tr');
-      cells.forEach((c, i) => tr.append(el('td', c, heads[i].startsWith('Amount') ? 'num' : '')));
-      t.append(tr);
-    });
-    wrap.append(t); result.append(wrap);
-  }
-  async function run() {
-    const bank = document.getElementById('bank').files[0], books = document.getElementById('books').files[0];
-    const messages = document.getElementById('messages'), result = document.getElementById('result');
-    messages.replaceChildren(); result.replaceChildren();
-    if (!bank || !books) return;
-    const days = document.getElementById('days').value;
-    const out = RECON.reconcile(await bank.text(), await books.text(), days === '' ? 3 : Number(days));
-    if (out.errors.length) return out.errors.forEach((m) => messages.append(el('p', m, 'error')));
-    result.append(el('p', 'Bank total AED ' + VAT.format(out.totals.bank) + ', books total AED ' + VAT.format(out.totals.books) + ', difference AED ' + VAT.format(out.totals.difference) + '.'));
-    const link = el('a', 'Download results (CSV)');
-    link.href = URL.createObjectURL(new Blob([RECON.toCsv(out)], { type: 'text/csv' }));
-    link.download = 'reconciliation.csv';
-    result.append(link);
-    const one = (x) => [x.date, x.description, VAT.format(x.amount)];
-    table('In the bank, not in your books', ['Date', 'Description', 'Amount (AED)'], out.bankOnly.map(one), result);
-    table('In your books, not in the bank', ['Date', 'Description', 'Amount (AED)'], out.booksOnly.map(one), result);
-    table('Matched', ['Amount (AED)', 'Bank date', 'Bank description', 'Books date', 'Books description'],
-      out.matched.map((m) => [VAT.format(m.bank.amount), m.bank.date, m.bank.description, m.books.date, m.books.description]), result);
-  }
-  ['bank', 'books', 'days'].forEach((id) => document.getElementById(id).addEventListener('change', run));
+  const one = (x) => [x.date, x.description, money(x.amount)];
+  section('In the bank, not in your books', ['Date', 'Description', 'Amount (AED)'], r.bankOnly.map(one), [2]);
+  section('In your books, not in the bank', ['Date', 'Description', 'Amount (AED)'], r.booksOnly.map(one), [2]);
+  section('Matched', ['Amount (AED)', 'Bank date', 'Bank description', 'Books date', 'Books description'],
+    r.matched.map((m) => [money(m.bank.amount), m.bank.date, m.bank.description, m.books.date, m.books.description]), [0]);
+}
+
+async function fromFiles() {
+  const bank = $('bank').files[0], books = $('books').files[0];
+  texts = bank && books ? [await bank.text(), await books.text()] : null;
+  show();
+}
+
+$('bank').addEventListener('change', fromFiles);
+$('books').addEventListener('change', fromFiles);
+$('days').addEventListener('input', show);
+$('example').addEventListener('click', async () => {
+  try {
+    texts = [await sample('sample-bank.csv'), await sample('sample-books.csv')];
+    $('bank').value = ''; $('books').value = '';
+    show();
+  } catch (e) { $('results').replaceChildren(message('The samples cannot load from a saved copy. Download them and choose them above.', 'error')); }
+});
 </script>
 </body>
 </html>

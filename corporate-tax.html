@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corporate tax estimator – UAE finance tools</title>
+<meta name="description" content="Estimate UAE corporate tax on your profit for one tax period.">
+<meta name="theme-color" content="#12352a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Corporate tax estimator – UAE finance tools">
+<meta property="og:description" content="Estimate UAE corporate tax on your profit for one tax period.">
+<meta property="og:url" content="https://ledger-lantern.github.io/uae-finance-tools/corporate-tax.html">
+<meta property="og:image" content="https://ledger-lantern.github.io/uae-finance-tools/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+  <a class="brand" href="index.html"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M9 4.6a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 7.4h10l-1.3-2.6H8.3z" fill="currentColor"/><rect x="7.3" y="8.4" width="9.4" height="10.2" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 10.4c1.7 1.8 2.3 3.1 2.3 4.2a2.3 2.3 0 0 1-4.6 0c0-1.1.6-2.4 2.3-4.2z" fill="#eeb54a"/><path d="M6.2 20h11.6v1.8H6.2z" fill="currentColor"/></svg><span>UAE finance tools</span></a>
+  <a class="source" href="https://github.com/ledger-lantern/uae-finance-tools">Code on GitHub</a>
+</div></header>
+<nav class="switcher" aria-label="Tools"><ul class="wrap"><li><a href="index.html">All tools</a></li><li><a href="corporate-tax.html" aria-current="page">Corporate tax</a></li><li><a href="vat-calculator.html">VAT</a></li><li><a href="vat-summary.html">VAT return</a></li><li><a href="gratuity.html">Gratuity</a></li><li><a href="reconcile.html">Reconciliation</a></li><li><a href="ageing.html">Ageing</a></li><li><a href="prepayment.html">Prepayments</a></li><li><a href="words.html">Amount in words</a></li></ul></nav>
+<main id="main" class="wrap">
+<h1>Corporate tax estimator</h1>
+<p class="lead">Estimate UAE corporate tax on your profit for one tax period.</p>
+<noscript><p class="msg error">This tool needs JavaScript to be switched on.</p></noscript>
+<div class="work">
+<section class="sheet inputs" aria-label="Your details">
+<form id="form" autocomplete="off">
+  <label for="revenue">Revenue for the tax period (AED)</label>
+  <input id="revenue" inputmode="decimal">
+  <label for="profit">Profit before corporate tax (AED)<span class="hint">From your accounts. Use a minus sign for a loss.</span></label>
+  <input id="profit" inputmode="decimal">
+  <label for="entertainment">Entertaining customers, suppliers or partners<span class="hint">Optional. Half of it is added back.</span></label>
+  <input id="entertainment" inputmode="decimal">
+  <div class="pair">
+    <div><label for="fines">Fines and penalties</label><input id="fines" inputmode="decimal"></div>
+    <div><label for="donations">Non-qualifying donations</label><input id="donations" inputmode="decimal"></div>
+  </div>
+  <div class="pair">
+    <div><label for="other">Other adjustments<span class="hint">Minus to deduct</span></label><input id="other" inputmode="decimal"></div>
+    <div><label for="losses">Tax losses brought forward</label><input id="losses" inputmode="decimal"></div>
+  </div>
+  <label for="periodEnd">Tax period ends</label>
+  <input id="periodEnd" type="date" value="2026-12-31">
+  <label class="choice"><input type="checkbox" id="relief"><span>Elect Small Business Relief<span class="hint">Revenue has been AED 3 million or less in every tax period so far, and the business is not a Qualifying Free Zone Person or part of a large multinational group.</span></span></label>
+  <div class="actions"><button type="button" class="quiet" id="example">Try an example</button></div>
+</form>
+</section>
+<section class="sheet results" id="results" aria-label="Result" aria-live="polite">
+<p class="empty">Enter revenue and profit to see the estimate.</p>
+</section>
+</div>
+<section class="how">
+<h2>How it is worked out</h2>
+<ul>
+  <li>Taxable income up to AED 375,000 is taxed at 0%. The part above that is taxed at 9%.</li>
+  <li>Only half of entertainment for customers, suppliers and partners is deductible. Fines, penalties and donations to non-qualifying bodies are not deductible.</li>
+  <li>Losses brought forward can reduce no more than 75% of taxable income. The rest carries forward.</li>
+  <li>Small Business Relief treats a resident business with revenue of AED 3 million or less as having no taxable income, for tax periods ending on or before 31 December 2029.</li>
+</ul>
+<p>It does not cover free zone (Qualifying Free Zone Person) rules, tax groups, transfer pricing, interest limits, exempt income, the turnover test for individuals or the top-up tax for large multinational groups. Loss relief also has ownership and business continuity conditions.</p>
+<p>Sources: <a href="https://uaelegislation.gov.ae/en/legislations/1582/download">Federal Decree-Law 47 of 2022</a>, <a href="https://mof.gov.ae/en/news/ministry-of-finance-announces-extension-of-small-business-relief-for-corporate-tax-purposes-until-31-december-2029/">Ministry of Finance on Small Business Relief</a>, <a href="https://tax.gov.ae/en/taxes/corporate.tax/corporate.tax.topics/small.business.relief.23.aspx">Federal Tax Authority</a>.</p>
+</section>
+</main>
+<footer class="site-foot"><div class="wrap">
+  <p>Your figures and files stay in your browser. Nothing is uploaded.</p>
+  <p>These tools give estimates to help you check your work. They are not legal or tax advice. Tax and labour rules were last checked in December 2026.</p>
+  <p>Free and open source under the MIT licence: <a href="https://github.com/ledger-lantern/uae-finance-tools">code on GitHub</a>.</p>
+</div></footer>
+<script src="money.js"></script>
+<script src="corporate-tax.js"></script>
+<script src="app.js"></script>
+<script>
+const { $, el, line, total, empty, message, aed, actions, printButton } = UI;
+const fields = ['revenue', 'profit', 'entertainment', 'fines', 'donations', 'other', 'losses', 'periodEnd'];
+
+function update() {
+  const out = $('results');
+  out.replaceChildren();
+  if (!$('revenue').value.trim() || !$('profit').value.trim()) return out.append(empty('Enter revenue and profit to see the estimate.'));
+  const input = Object.fromEntries(fields.map((id) => [id, $(id).value]));
+  input.relief = $('relief').checked;
+  const r = CTAX.estimate(input);
+  if (r.error) return out.append(message(r.error, 'error'));
+  if (r.reliefRefused) out.append(message(r.reliefRefused, 'warn'));
+  const add = (label, fils, cls) => out.append(line(label, aed(fils), cls));
+
+  if (r.relieved) {
+    add('Revenue', r.revenue);
+    add('Taxable income with relief', 0);
+    if (r.lossForward) add('Earlier losses still carried forward', r.lossForward);
+    out.append(total('Corporate tax', aed(0)));
+    out.append(el('p', 'On these figures the relief saves ' + aed(r.taxWithoutRelief) + '. You must elect it in your return, and a loss made in this period cannot be carried forward.', 'note'));
+  } else {
+    add('Profit before tax', r.profit);
+    if (r.addEntertainment) add('Add half of entertainment', r.addEntertainment);
+    if (r.fines) add('Add fines and penalties', r.fines);
+    if (r.donations) add('Add non-qualifying donations', r.donations);
+    if (r.other) add('Other adjustments', r.other);
+    if (r.lossUsed) out.append(line('Less losses used', '(' + aed(r.lossUsed) + ')'));
+    if (r.taxable < 0) add('Tax loss for the period', -r.taxable, 'strong');
+    else {
+      add('Taxable income', r.taxable, 'strong');
+      add('Taxed at 0%', Math.min(r.taxable, CTAX.NIL_BAND));
+      add('Taxed at 9%', Math.max(r.taxable - CTAX.NIL_BAND, 0));
+    }
+    out.append(total('Corporate tax', aed(r.tax)));
+    if (r.lossForward) out.append(el('p', 'Losses carried forward: ' + aed(r.lossForward) + '.', 'note'));
+    if (r.tax && r.profit > 0) out.append(el('p', 'That is ' + (r.tax / r.profit * 100).toFixed(2) + '% of profit before tax.', 'note'));
+  }
+  out.append(actions(printButton()));
+}
+
+$('form').addEventListener('input', update);
+$('form').addEventListener('submit', (event) => event.preventDefault());
+$('example').addEventListener('click', () => {
+  const sample = { revenue: '4,200,000', profit: '900,000', entertainment: '40,000', fines: '5,000', donations: '', other: '', losses: '100,000', periodEnd: '2026-12-31' };
+  fields.forEach((id) => { $(id).value = sample[id]; });
+  $('relief').checked = false;
+  update();
+});
+</script>
+</body>
+</html>

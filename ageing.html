@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice ageing – UAE finance tools</title>
+<meta name="description" content="See who owes you money and how long it has been overdue.">
+<meta name="theme-color" content="#12352a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Invoice ageing – UAE finance tools">
+<meta property="og:description" content="See who owes you money and how long it has been overdue.">
+<meta property="og:url" content="https://ledger-lantern.github.io/uae-finance-tools/ageing.html">
+<meta property="og:image" content="https://ledger-lantern.github.io/uae-finance-tools/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+  <a class="brand" href="index.html"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M9 4.6a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 7.4h10l-1.3-2.6H8.3z" fill="currentColor"/><rect x="7.3" y="8.4" width="9.4" height="10.2" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 10.4c1.7 1.8 2.3 3.1 2.3 4.2a2.3 2.3 0 0 1-4.6 0c0-1.1.6-2.4 2.3-4.2z" fill="#eeb54a"/><path d="M6.2 20h11.6v1.8H6.2z" fill="currentColor"/></svg><span>UAE finance tools</span></a>
+  <a class="source" href="https://github.com/ledger-lantern/uae-finance-tools">Code on GitHub</a>
+</div></header>
+<nav class="switcher" aria-label="Tools"><ul class="wrap"><li><a href="index.html">All tools</a></li><li><a href="corporate-tax.html">Corporate tax</a></li><li><a href="vat-calculator.html">VAT</a></li><li><a href="vat-summary.html">VAT return</a></li><li><a href="gratuity.html">Gratuity</a></li><li><a href="reconcile.html">Reconciliation</a></li><li><a href="ageing.html" aria-current="page">Ageing</a></li><li><a href="prepayment.html">Prepayments</a></li><li><a href="words.html">Amount in words</a></li></ul></nav>
+<main id="main" class="wrap">
+<h1>Invoice ageing</h1>
+<p class="lead">See who owes you money and how long it has been overdue.</p>
+<noscript><p class="msg error">This tool needs JavaScript to be switched on.</p></noscript>
+<div class="work stack">
+<section class="sheet inputs" aria-label="Your details">
+<label class="drop" for="file"><span>Invoice list CSV<span class="hint">Columns: customer, invoice, date, amount, and optionally due_date and paid</span></span><input type="file" id="file" accept=".csv,text/csv"></label>
+<div class="pair">
+  <div><label for="asof">Age the invoices as at</label><input type="date" id="asof"></div>
+  <div><label for="terms">Credit days if due_date is blank</label><input type="number" id="terms" min="0" step="1" value="30"></div>
+</div>
+<div class="actions"><button type="button" class="quiet" id="example">Use sample data</button><a href="sample-invoices.csv" download>Download the sample CSV</a></div>
+</section>
+<section class="sheet results" id="results" aria-label="Result" aria-live="polite">
+<p class="empty">Choose your invoice list, or try the sample data, to see the ageing.</p>
+</section>
+</div>
+<section class="how">
+<h2>How it is worked out</h2>
+<ul>
+  <li>What is outstanding is <code>amount</code> less <code>paid</code>. Settled invoices are left out.</li>
+  <li>Age is counted from the due date. If it is blank, the invoice date plus your credit days is used.</li>
+  <li>Invoices dated after the “as at” date are left out. Payments are taken as they stand in the file, whenever they were made.</li>
+  <li>Enter a credit note as a negative amount.</li>
+</ul>
+</section>
+</main>
+<footer class="site-foot"><div class="wrap">
+  <p>Your figures and files stay in your browser. Nothing is uploaded.</p>
+  <p>These tools give estimates to help you check your work. They are not legal or tax advice. Tax and labour rules were last checked in December 2026.</p>
+  <p>Free and open source under the MIT licence: <a href="https://github.com/ledger-lantern/uae-finance-tools">code on GitHub</a>.</p>
+</div></footer>
+<script src="money.js"></script>
+<script src="ageing.js"></script>
+<script src="app.js"></script>
+<script>
+const { $, el, line, total, empty, message, aed, money, table, actions, downloadLink, printButton, sample, today } = UI;
+let text = null;
+$('asof').value = today();
+
+function show() {
+  const out = $('results');
+  out.replaceChildren();
+  if (text === null) return out.append(empty('Choose your invoice list, or try the sample data, to see the ageing.'));
+  const terms = $('terms').value === '' ? 30 : Number($('terms').value);
+  const r = AGEING.ageing(text, $('asof').value, terms);
+  r.errors.forEach((m) => out.append(message(m, 'error')));
+  if (r.errors.length) return;
+  r.warnings.forEach((m) => out.append(message(m, 'warn')));
+  out.append(line('As at', $('asof').value), line('Total outstanding', aed(r.total)), line('Not yet due', aed(r.bands[0])),
+    total('Overdue', aed(r.total - r.bands[0])));
+  out.append(actions(downloadLink('Download ageing (CSV)', 'invoice-ageing.csv', AGEING.toCsv(r)), printButton()));
+
+  const rows = r.customers.map((c) => [c.name, ...c.bands.map(money), money(c.total)]);
+  rows.push(['Total', ...r.bands.map(money), money(r.total)]);
+  out.append(el('h3', 'By customer'), table('Ageing by customer', ['Customer', ...AGEING.BANDS, 'Total'], rows,
+    { numeric: [1, 2, 3, 4, 5, 6], rowClass: (i) => (i === rows.length - 1 ? 'sum' : '') }));
+
+  if (!r.overdue.length) return;
+  const late = r.overdue.map((x) => [x.customer, x.invoice, new Date(x.due * 86400000).toISOString().slice(0, 10), String(x.days), money(x.amount)]);
+  out.append(el('h3', 'Overdue invoices, oldest first'), table('Overdue invoices', ['Customer', 'Invoice', 'Due date', 'Days late', 'Amount (AED)'], late, { numeric: [3, 4] }));
+}
+
+$('file').addEventListener('change', async (event) => {
+  const file = event.target.files[0];
+  text = file ? await file.text() : null;
+  show();
+});
+$('asof').addEventListener('input', show);
+$('terms').addEventListener('input', show);
+$('example').addEventListener('click', async () => {
+  try { text = await sample('sample-invoices.csv'); $('file').value = ''; show(); }
+  catch (e) { $('results').replaceChildren(message('The sample cannot load from a saved copy. Download it and choose it above.', 'error')); }
+});
+</script>
+</body>
+</html>

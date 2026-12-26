@@ -1,31 +1,12 @@
 /* Matches bank statement lines to book entries by exact amount and nearby date. */
 (function (root) {
-  const VAT = typeof require !== 'undefined' ? require('./vat') : root.VAT;
-
-  function toDay(text) {
-    let y, m, d, r = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(text);
-    if (r) { y = +r[1]; m = +r[2]; d = +r[3]; }
-    else {
-      r = /^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/.exec(text);
-      if (!r) return null;
-      d = +r[1]; m = +r[2]; y = +r[3];
-    }
-    const date = new Date(Date.UTC(y, m - 1, d));
-    if (date.getUTCFullYear() !== y || date.getUTCMonth() !== m - 1 || date.getUTCDate() !== d) return null;
-    return date.getTime() / 86400000;
-  }
-
-  function toAmount(text) {
-    const bracketed = /^\((.*)\)$/.exec(text.trim());
-    if (!bracketed) return VAT.toFils(text);
-    const n = VAT.toFils(bracketed[1]);
-    return n === null || n < 0 ? null : -n;
-  }
+  const MONEY = typeof require !== 'undefined' ? require('./money') : root.MONEY;
+  const { parseCsv, parseDate: toDay, parseAmount: toAmount, csvText: cell } = MONEY;
 
   function load(text, label) {
     const errors = [], items = [];
     let rows;
-    try { rows = VAT.parseCsv(text); } catch (e) { return { errors: [label + ': ' + e.message], items }; }
+    try { rows = parseCsv(text); } catch (e) { return { errors: [label + ': ' + e.message], items }; }
     const header = (rows.shift() || []).map((h) => h.trim().toLowerCase());
     const has = (name) => header.includes(name);
     if (!has('date') || !(has('amount') || (has('money_in') && has('money_out')))) {
@@ -94,9 +75,6 @@
       totals: { bank: sum(bank.items), books: sum(books.items), difference: sum(bank.items) - sum(books.items) }
     };
   }
-
-  // Text that starts like a formula is quoted so spreadsheets do not run it.
-  const cell = (text) => '"' + (/^[=+\-@\t\r]/.test(text) ? "'" : '') + text.replace(/"/g, '""') + '"';
 
   function toCsv(result) {
     const line = (status, x) => [status, x.date, cell(x.description), (x.amount / 100).toFixed(2)].join(',');

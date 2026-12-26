@@ -1,5 +1,7 @@
 /* Builds a UAE VAT201-style summary from a transaction CSV. All money is held in fils. */
 (function (root) {
+  const MONEY = typeof require !== 'undefined' ? require('./money') : root.MONEY;
+  const { parseCsv, toFils, format } = MONEY;
   const EMIRATES = {
     'abu dhabi': '1a', 'dubai': '1b', 'sharjah': '1c', 'ajman': '1d',
     'umm al quwain': '1e', 'ras al khaimah': '1f', 'fujairah': '1g'
@@ -15,36 +17,6 @@
     '12': 'Total due tax', '13': 'Total recoverable tax', '14': 'Net VAT payable (negative = refundable)'
   };
   const COLUMNS = ['type', 'category', 'emirate', 'net_amount', 'vat_amount', 'recoverable_vat', 'reference'];
-
-  function parseCsv(text) {
-    const rows = [];
-    let row = [], cell = '', quoted = false;
-    text = text.replace(/^\uFEFF/, '');
-    for (let i = 0; i < text.length; i++) {
-      const c = text[i];
-      if (quoted) {
-        if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
-        else if (c === '"') quoted = false;
-        else cell += c;
-      } else if (c === '"') quoted = true;
-      else if (c === ',') { row.push(cell); cell = ''; }
-      else if (c === '\n' || c === '\r') {
-        if (c === '\r' && text[i + 1] === '\n') i++;
-        row.push(cell); rows.push(row); row = []; cell = '';
-      } else cell += c;
-    }
-    if (quoted) throw new Error('The file has an unclosed quote.');
-    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
-    return rows;
-  }
-
-  function toFils(value) {
-    const s = value.replace(/,/g, '').trim();
-    const m = /^(-?)(\d+)(?:\.(\d{1,2}))?$/.exec(s);
-    if (!m) return null;
-    const fils = Number(m[2]) * 100 + Number((m[3] || '').padEnd(2, '0'));
-    return m[1] ? -fils : fils;
-  }
 
   const fivePercent = (fils) => Math.sign(fils) * Math.round(Math.abs(fils) * 5 / 100);
 
@@ -113,9 +85,6 @@
     boxes['14'].vat = boxes['12'].vat - boxes['13'].vat;
     return { errors, warnings, boxes, count };
   }
-
-  const format = (fils) => (fils < 0 ? '-' : '') +
-    (Math.abs(fils) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   // Splits an amount at 5%: inclusive=true means VAT is already inside the amount.
   function splitVat(fils, inclusive) {

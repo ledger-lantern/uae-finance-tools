@@ -1,6 +1,6 @@
 /* UAE private sector gratuity, Federal Decree-Law 33 of 2021, Article 51 (full-time expatriates). */
 (function (root) {
-  const VAT = typeof require !== 'undefined' ? require('./vat') : root.VAT;
+  const MONEY = typeof require !== 'undefined' ? require('./money') : root.MONEY;
   const DAY = 86400000;
 
   function toDay(text) {
@@ -16,7 +16,7 @@
   }
 
   function calculate({ basic, start, end, unpaidDays }) {
-    const basicFils = VAT.toFils(String(basic || ''));
+    const basicFils = MONEY.toFils(basic || '');
     if (basicFils === null || basicFils <= 0) return { error: 'Enter your monthly basic salary.' };
     const first = toDay(start), last = toDay(end);
     if (first === null || last === null) return { error: 'Enter both dates.' };

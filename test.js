@@ -53,3 +53,65 @@ assert.strictEqual(reconcile('date,amount\n2026-01-01,100', 'date,amount\n2026-0
 assert.ok(reconcile('date,amount\n31/02/2026,1', two).errors.length);
 assert.ok(toCsv(reconcile('date,description,amount\n2026-01-01,=SUM(A1),1', two)).includes(`"'=SUM(A1)"`));
 console.log('All new tests passed');
+
+const MONEY = require('./money');
+assert.strictEqual(MONEY.toFils('1,000.5'), 100050);
+assert.strictEqual(MONEY.parseAmount('(26.25)'), -2625);
+assert.strictEqual(MONEY.toFils('-0'), 0);
+assert.strictEqual(MONEY.parseDate('29/02/2028') - MONEY.parseDate('2028-02-28'), 1);
+assert.strictEqual(MONEY.parseDate('2027-02-29'), null);
+
+const { estimate } = require('./corporate-tax');
+const ct = (o) => estimate(Object.assign({ revenue: '5,000,000', profit: '1,000,000' }, o));
+assert.strictEqual(ct({}).tax, 5625000, '9% above 375,000');
+assert.strictEqual(ct({ profit: '375,000' }).tax, 0, 'nil band');
+assert.strictEqual(ct({ entertainment: '100,000' }).taxable, 105000000, 'half of entertainment added back');
+assert.strictEqual(ct({ fines: '1,000', donations: '2,000', other: '-500' }).taxable, 100250000);
+assert.strictEqual(ct({ losses: '2,000,000' }).lossUsed, 75000000, 'loss capped at 75%');
+assert.strictEqual(ct({ losses: '2,000,000' }).lossForward, 125000000);
+assert.strictEqual(ct({ profit: '-40,000', losses: '10,000' }).lossForward, 5000000);
+const relief = ct({ revenue: '3,000,000', relief: true, periodEnd: '2029-12-31', losses: '5,000' });
+assert.strictEqual(relief.tax, 0);
+assert.strictEqual(relief.lossForward, 500000, 'brought forward losses are kept');
+assert.strictEqual(relief.taxWithoutRelief, 5580000);
+assert.ok(ct({ revenue: '3,000,000.01', relief: true }).reliefRefused);
+assert.ok(ct({ revenue: '1', relief: true, periodEnd: '2030-01-01' }).reliefRefused);
+assert.ok(ct({ profit: '' }).error);
+assert.ok(ct({ fines: '-1' }).error);
+
+const AGE = require('./ageing');
+const aged = AGE.ageing(read('sample-invoices.csv'), '2026-12-26', 30);
+assert.deepStrictEqual(aged.errors, []);
+assert.deepStrictEqual(aged.bands, [1102500, 2100000, 760000, 472500, 315000]);
+assert.strictEqual(aged.total, 4750000);
+assert.strictEqual(aged.overdue[0].invoice, 'INV-0940');
+assert.strictEqual(aged.overdue[0].days, 147);
+assert.strictEqual(AGE.ageing(read('sample-invoices.csv'), '2026-08-01', 30).total, 315000, 'later invoices left out');
+assert.ok(AGE.ageing('customer,amount\nA,1', '2026-01-01', 30).errors.length);
+assert.ok(AGE.toCsv(aged).endsWith('"Total",11025.00,21000.00,7600.00,4725.00,3150.00,47500.00\n'));
+
+const PREPAY = require('./prepayment');
+const plan = PREPAY.schedule({ amount: '12,000', start: '2027-01-15', end: '2028-01-14', method: 'days' });
+assert.strictEqual(plan.totalDays, 365);
+assert.strictEqual(plan.rows.length, 13);
+assert.strictEqual(plan.rows.reduce((s, r) => s + r.expense, 0), 1200000, 'adds back exactly');
+assert.strictEqual(plan.rows[0].days, 17);
+assert.strictEqual(plan.rows[12].balance, 0);
+const even = PREPAY.schedule({ amount: '100', start: '2027-01-01', end: '2027-03-31', method: 'months' });
+assert.deepStrictEqual(even.rows.map((r) => r.expense), [3333, 3334, 3333]);
+assert.ok(PREPAY.schedule({ amount: '100', start: '2027-01-02', end: '2027-03-31', method: 'months' }).error);
+assert.ok(PREPAY.schedule({ amount: '100', start: '2027-02-01', end: '2027-01-01' }).error);
+
+const { inWords } = require('./words');
+const say = (a, c = 'AED', o) => inWords(a, c, o).text;
+assert.strictEqual(say('1,234.50'), 'UAE Dirhams One Thousand Two Hundred Thirty-Four and Fifty Fils Only');
+assert.strictEqual(say('0.01'), 'One Fil Only');
+assert.strictEqual(say('0'), 'UAE Dirhams Zero Only');
+assert.strictEqual(say('1000000', 'USD'), 'US Dollars One Million Only');
+assert.strictEqual(say('12345678', 'INR', { indian: true }),
+  'Indian Rupees One Crore Twenty-Three Lakh Forty-Five Thousand Six Hundred Seventy-Eight Only');
+assert.strictEqual(say('100000', 'AED', { indian: true }), 'UAE Dirhams One Hundred Thousand Only');
+assert.strictEqual(say('5', 'GBP', { capitals: true }), 'POUNDS STERLING FIVE ONLY');
+assert.ok(inWords('-1', 'AED').error);
+assert.ok(inWords('1000000000000', 'AED').error);
+console.log('Tests for the newer tools passed');

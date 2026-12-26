@@ -3,51 +3,98 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UAE Gratuity Calculator</title>
+<title>Gratuity calculator – UAE finance tools</title>
+<meta name="description" content="Estimate end of service pay for a full-time expatriate in the UAE private sector.">
+<meta name="theme-color" content="#12352a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gratuity calculator – UAE finance tools">
+<meta property="og:description" content="Estimate end of service pay for a full-time expatriate in the UAE private sector.">
+<meta property="og:url" content="https://ledger-lantern.github.io/uae-finance-tools/gratuity.html">
+<meta property="og:image" content="https://ledger-lantern.github.io/uae-finance-tools/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<p><a href="index.html">&larr; All tools</a></p>
-<h1>UAE Gratuity Calculator</h1>
-<p>For full-time expatriate employees in the private sector.</p>
-<form id="form">
-  <label for="basic">Last monthly basic salary (AED, without allowances)</label>
-  <input id="basic" inputmode="decimal" required>
-  <label for="start">Start date</label>
-  <input id="start" type="date" required>
-  <label for="end">Last working day</label>
-  <input id="end" type="date" required>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+  <a class="brand" href="index.html"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M9 4.6a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 7.4h10l-1.3-2.6H8.3z" fill="currentColor"/><rect x="7.3" y="8.4" width="9.4" height="10.2" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 10.4c1.7 1.8 2.3 3.1 2.3 4.2a2.3 2.3 0 0 1-4.6 0c0-1.1.6-2.4 2.3-4.2z" fill="#eeb54a"/><path d="M6.2 20h11.6v1.8H6.2z" fill="currentColor"/></svg><span>UAE finance tools</span></a>
+  <a class="source" href="https://github.com/ledger-lantern/uae-finance-tools">Code on GitHub</a>
+</div></header>
+<nav class="switcher" aria-label="Tools"><ul class="wrap"><li><a href="index.html">All tools</a></li><li><a href="corporate-tax.html">Corporate tax</a></li><li><a href="vat-calculator.html">VAT</a></li><li><a href="vat-summary.html">VAT return</a></li><li><a href="gratuity.html" aria-current="page">Gratuity</a></li><li><a href="reconcile.html">Reconciliation</a></li><li><a href="ageing.html">Ageing</a></li><li><a href="prepayment.html">Prepayments</a></li><li><a href="words.html">Amount in words</a></li></ul></nav>
+<main id="main" class="wrap">
+<h1>Gratuity calculator</h1>
+<p class="lead">Estimate end of service pay for a full-time expatriate in the UAE private sector.</p>
+<noscript><p class="msg error">This tool needs JavaScript to be switched on.</p></noscript>
+<div class="work">
+<section class="sheet inputs" aria-label="Your details">
+<form id="form" autocomplete="off">
+  <label for="basic">Monthly basic salary (AED)<span class="hint">Your last basic salary, without housing or transport allowances</span></label>
+  <input id="basic" inputmode="decimal">
+  <div class="pair">
+    <div><label for="start">First day of work</label><input id="start" type="date"></div>
+    <div><label for="end">Last working day</label><input id="end" type="date"></div>
+  </div>
   <label for="unpaid">Unpaid leave or absence (days)</label>
-  <input id="unpaid" type="number" min="0" step="1" value="0">
-  <p><button type="submit">Calculate</button></p>
+  <input id="unpaid" type="number" min="0" step="1" value="0" inputmode="numeric">
+  <div class="actions"><button type="button" class="quiet" id="example">Try an example</button></div>
 </form>
-<div id="out" aria-live="polite"></div>
+</section>
+<section class="sheet results" id="results" aria-label="Result" aria-live="polite">
+<p class="empty">Enter your salary and both dates to see the estimate.</p>
+</section>
+</div>
+<section class="how">
 <h2>How it is worked out</h2>
 <ul>
   <li>Nothing is due before one full year of continuous service.</li>
   <li>21 days of basic pay for each of the first five years, then 30 days for each year after. Part years count in proportion.</li>
   <li>One day of pay is taken as monthly basic salary divided by 30.</li>
-  <li>The total is limited to two years' wage, applied here to basic salary.</li>
+  <li>The total is limited to two years’ wage, applied here to basic salary.</li>
   <li>Unpaid days do not count as service.</li>
 </ul>
-<p>It does not cover UAE nationals, DIFC or ADGM employees, domestic workers, part-time or job-share contracts, or anyone enrolled in a savings scheme that replaces gratuity. Other calculators may differ slightly in how they count part years.</p>
-<p><small>An estimate only, not legal advice. Check with MOHRE or your employer. Source: <a href="https://u.ae/en/information-and-services/jobs/Sector-of-employment/employment-in-the-private-sector/end-of-service-benefits-for-employees-in-the-private-sector">u.ae, end of service benefits</a>.</small></p>
-<script src="vat.js"></script>
+<p>It does not cover UAE nationals, DIFC or ADGM employees, domestic workers, part-time or job-share contracts, or anyone in a savings scheme that replaces gratuity. Other calculators may differ slightly in how they count part years.</p>
+<p>Check with MOHRE or your employer. Source: <a href="https://u.ae/en/information-and-services/jobs/Sector-of-employment/employment-in-the-private-sector/end-of-service-benefits-for-employees-in-the-private-sector">u.ae, end of service benefits</a>.</p>
+</section>
+</main>
+<footer class="site-foot"><div class="wrap">
+  <p>Your figures and files stay in your browser. Nothing is uploaded.</p>
+  <p>These tools give estimates to help you check your work. They are not legal or tax advice. Tax and labour rules were last checked in December 2026.</p>
+  <p>Free and open source under the MIT licence: <a href="https://github.com/ledger-lantern/uae-finance-tools">code on GitHub</a>.</p>
+</div></footer>
+<script src="money.js"></script>
 <script src="gratuity.js"></script>
+<script src="app.js"></script>
 <script>
-  document.getElementById('form').addEventListener('submit', (event) => {
-    event.preventDefault();
-    const value = (id) => document.getElementById(id).value;
-    const out = document.getElementById('out');
-    out.replaceChildren();
-    const line = (text, cls) => { const p = document.createElement('p'); p.textContent = text; if (cls) p.className = cls; out.append(p); };
-    const r = GRATUITY.calculate({ basic: value('basic'), start: value('start'), end: value('end'), unpaidDays: value('unpaid') });
-    if (r.error) return line(r.error, 'error');
-    const service = 'Counted service: ' + r.years + ' years and ' + r.extraDays + ' days.';
-    if (!r.eligible) { line(service); return line('No gratuity is due before one full year.', 'big'); }
-    line('Estimated gratuity: AED ' + VAT.format(r.amount), 'big');
-    line(service + (r.capped ? ' The two year limit applies.' : ''));
-  });
+const { $, el, line, total, empty, message, aed, actions, printButton } = UI;
+const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
+
+function update() {
+  const out = $('results');
+  out.replaceChildren();
+  const input = { basic: $('basic').value, start: $('start').value, end: $('end').value, unpaidDays: $('unpaid').value };
+  if (!input.basic.trim() || !input.start || !input.end) return out.append(empty('Enter your salary and both dates to see the estimate.'));
+  const r = GRATUITY.calculate(input);
+  if (r.error) return out.append(message(r.error, 'error'));
+  const basic = MONEY.toFils(input.basic);
+  const given = el('div', undefined, 'print-only');
+  given.append(line('Monthly basic salary', aed(basic)), line('From', input.start), line('To', input.end), line('Unpaid days', input.unpaidDays || '0'));
+  out.append(given, line('Service counted', plural(r.years, 'year') + ', ' + plural(r.extraDays, 'day')));
+  if (!r.eligible) {
+    out.append(total('Gratuity due', aed(0)), message('No gratuity is due before one full year of service.', 'warn'));
+    return;
+  }
+  out.append(line('One day of basic pay', aed(Math.round(basic / 30))), line('Days of pay earned', r.gratuityDays.toFixed(2)), total('Estimated gratuity', aed(r.amount)));
+  if (r.capped) out.append(message('Limited to two years of basic salary.', 'warn'));
+  out.append(actions(printButton()));
+}
+
+$('form').addEventListener('input', update);
+$('form').addEventListener('submit', (event) => event.preventDefault());
+$('example').addEventListener('click', () => {
+  $('basic').value = '12,000'; $('start').value = '2019-03-01'; $('end').value = '2026-12-31'; $('unpaid').value = 0;
+  update();
+});
 </script>
 </body>
 </html>

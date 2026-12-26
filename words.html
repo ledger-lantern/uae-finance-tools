@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amount in words – UAE finance tools</title>
+<meta name="description" content="Write an amount in words for a cheque, invoice or receipt.">
+<meta name="theme-color" content="#12352a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Amount in words – UAE finance tools">
+<meta property="og:description" content="Write an amount in words for a cheque, invoice or receipt.">
+<meta property="og:url" content="https://ledger-lantern.github.io/uae-finance-tools/words.html">
+<meta property="og:image" content="https://ledger-lantern.github.io/uae-finance-tools/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+  <a class="brand" href="index.html"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M9 4.6a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 7.4h10l-1.3-2.6H8.3z" fill="currentColor"/><rect x="7.3" y="8.4" width="9.4" height="10.2" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 10.4c1.7 1.8 2.3 3.1 2.3 4.2a2.3 2.3 0 0 1-4.6 0c0-1.1.6-2.4 2.3-4.2z" fill="#eeb54a"/><path d="M6.2 20h11.6v1.8H6.2z" fill="currentColor"/></svg><span>UAE finance tools</span></a>
+  <a class="source" href="https://github.com/ledger-lantern/uae-finance-tools">Code on GitHub</a>
+</div></header>
+<nav class="switcher" aria-label="Tools"><ul class="wrap"><li><a href="index.html">All tools</a></li><li><a href="corporate-tax.html">Corporate tax</a></li><li><a href="vat-calculator.html">VAT</a></li><li><a href="vat-summary.html">VAT return</a></li><li><a href="gratuity.html">Gratuity</a></li><li><a href="reconcile.html">Reconciliation</a></li><li><a href="ageing.html">Ageing</a></li><li><a href="prepayment.html">Prepayments</a></li><li><a href="words.html" aria-current="page">Amount in words</a></li></ul></nav>
+<main id="main" class="wrap">
+<h1>Amount in words</h1>
+<p class="lead">Write an amount in words for a cheque, invoice or receipt.</p>
+<noscript><p class="msg error">This tool needs JavaScript to be switched on.</p></noscript>
+<div class="work">
+<section class="sheet inputs" aria-label="Your details">
+<label for="amount">Amount</label>
+<input id="amount" inputmode="decimal" autocomplete="off">
+<label for="currency">Currency</label>
+<select id="currency">
+  <option value="AED">UAE dirham (AED)</option>
+  <option value="USD">US dollar (USD)</option>
+  <option value="EUR">Euro (EUR)</option>
+  <option value="GBP">Pound sterling (GBP)</option>
+  <option value="SAR">Saudi riyal (SAR)</option>
+  <option value="INR">Indian rupee (INR)</option>
+</select>
+<label class="choice" id="indianRow" hidden><input type="checkbox" id="indian" checked><span>Use lakh and crore</span></label>
+<label class="choice"><input type="checkbox" id="capitals"><span>Capital letters</span></label>
+<div class="actions"><button type="button" class="quiet" id="example">Try an example</button></div>
+</section>
+<section class="sheet results" id="results" aria-label="Result" aria-live="polite">
+<p class="empty">Enter an amount to see it in words.</p>
+</section>
+</div>
+<section class="how">
+<h2>How it is worked out</h2>
+<ul>
+  <li>Fils, cents and other parts are written after “and”, and every amount ends with “Only”.</li>
+  <li>Rupees can be written with lakh and crore or with million and billion.</li>
+  <li>Amounts go up to 999,999,999,999.99.</li>
+</ul>
+<p>Read it against the figure once before you sign a cheque.</p>
+</section>
+</main>
+<footer class="site-foot"><div class="wrap">
+  <p>Your figures and files stay in your browser. Nothing is uploaded.</p>
+  <p>These tools give estimates to help you check your work. They are not legal or tax advice. Tax and labour rules were last checked in December 2026.</p>
+  <p>Free and open source under the MIT licence: <a href="https://github.com/ledger-lantern/uae-finance-tools">code on GitHub</a>.</p>
+</div></footer>
+<script src="money.js"></script>
+<script src="words.js"></script>
+<script src="app.js"></script>
+<script>
+const { $, el, empty, message, actions, copyButton } = UI;
+
+function update() {
+  const out = $('results'), amount = $('amount').value.trim(), code = $('currency').value;
+  $('indianRow').hidden = code !== 'INR';
+  out.replaceChildren();
+  if (!amount) return out.append(empty('Enter an amount to see it in words.'));
+  const r = WORDS.inWords(amount, code, { indian: $('indian').checked, capitals: $('capitals').checked });
+  if (r.error) return out.append(message(r.error, 'error'));
+  out.append(el('p', r.text, 'words'), actions(copyButton('Copy words', r.text)));
+}
+
+['amount', 'currency', 'indian', 'capitals'].forEach((id) => $(id).addEventListener('input', update));
+$('example').addEventListener('click', () => { $('amount').value = '12,345.50'; update(); });
+</script>
+</body>
+</html>

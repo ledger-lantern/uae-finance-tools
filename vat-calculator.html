@@ -3,38 +3,79 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UAE VAT Calculator</title>
+<title>VAT calculator – UAE finance tools</title>
+<meta name="description" content="Add 5% VAT to an amount, or find the VAT already inside a total.">
+<meta name="theme-color" content="#12352a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="VAT calculator – UAE finance tools">
+<meta property="og:description" content="Add 5% VAT to an amount, or find the VAT already inside a total.">
+<meta property="og:url" content="https://ledger-lantern.github.io/uae-finance-tools/vat-calculator.html">
+<meta property="og:image" content="https://ledger-lantern.github.io/uae-finance-tools/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<p><a href="index.html">&larr; All tools</a></p>
-<h1>UAE VAT Calculator (5%)</h1>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+  <a class="brand" href="index.html"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M9 4.6a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 7.4h10l-1.3-2.6H8.3z" fill="currentColor"/><rect x="7.3" y="8.4" width="9.4" height="10.2" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 10.4c1.7 1.8 2.3 3.1 2.3 4.2a2.3 2.3 0 0 1-4.6 0c0-1.1.6-2.4 2.3-4.2z" fill="#eeb54a"/><path d="M6.2 20h11.6v1.8H6.2z" fill="currentColor"/></svg><span>UAE finance tools</span></a>
+  <a class="source" href="https://github.com/ledger-lantern/uae-finance-tools">Code on GitHub</a>
+</div></header>
+<nav class="switcher" aria-label="Tools"><ul class="wrap"><li><a href="index.html">All tools</a></li><li><a href="corporate-tax.html">Corporate tax</a></li><li><a href="vat-calculator.html" aria-current="page">VAT</a></li><li><a href="vat-summary.html">VAT return</a></li><li><a href="gratuity.html">Gratuity</a></li><li><a href="reconcile.html">Reconciliation</a></li><li><a href="ageing.html">Ageing</a></li><li><a href="prepayment.html">Prepayments</a></li><li><a href="words.html">Amount in words</a></li></ul></nav>
+<main id="main" class="wrap">
+<h1>VAT calculator</h1>
+<p class="lead">Add 5% VAT to an amount, or find the VAT already inside a total.</p>
+<noscript><p class="msg error">This tool needs JavaScript to be switched on.</p></noscript>
+<div class="work">
+<section class="sheet inputs" aria-label="Your details">
 <label for="amount">Amount (AED)</label>
-<input id="amount" inputmode="decimal" placeholder="1,000.00">
-<label for="mode">The amount</label>
-<select id="mode">
-  <option value="add">does not include VAT yet</option>
-  <option value="remove">already includes VAT</option>
-</select>
-<div id="out" aria-live="polite"></div>
+<input id="amount" inputmode="decimal" autocomplete="off">
+<fieldset>
+  <legend>This amount</legend>
+  <label class="choice"><input type="radio" name="mode" value="add" checked><span>does not include VAT yet</span></label>
+  <label class="choice"><input type="radio" name="mode" value="remove"><span>already includes VAT</span></label>
+</fieldset>
+<div class="actions"><button type="button" class="quiet" id="example">Try an example</button></div>
+</section>
+<section class="sheet results" id="results" aria-label="Result" aria-live="polite">
+<p class="empty">Enter an amount to split it into net, VAT and total.</p>
+</section>
+</div>
+<section class="how">
+<h2>How it is worked out</h2>
+<ul>
+  <li>Adding VAT: VAT is the amount × 5%.</li>
+  <li>Taking VAT out: VAT is the total × 5 ÷ 105.</li>
+  <li>VAT is rounded to the nearest fils.</li>
+</ul>
+<p>5% is the UAE standard rate. Some supplies are zero rated or exempt, and this calculator does not decide which.</p>
+</section>
+</main>
+<footer class="site-foot"><div class="wrap">
+  <p>Your figures and files stay in your browser. Nothing is uploaded.</p>
+  <p>These tools give estimates to help you check your work. They are not legal or tax advice. Tax and labour rules were last checked in December 2026.</p>
+  <p>Free and open source under the MIT licence: <a href="https://github.com/ledger-lantern/uae-finance-tools">code on GitHub</a>.</p>
+</div></footer>
+<script src="money.js"></script>
 <script src="vat.js"></script>
+<script src="app.js"></script>
 <script>
-  const amount = document.getElementById('amount');
-  const mode = document.getElementById('mode');
-  const out = document.getElementById('out');
-  function update() {
-    out.replaceChildren();
-    if (!amount.value.trim()) return;
-    const fils = VAT.toFils(amount.value);
-    const line = (text, cls) => { const p = document.createElement('p'); p.textContent = text; if (cls) p.className = cls; out.append(p); };
-    if (fils === null) return line('Enter a number with up to 2 decimals.', 'error');
-    const r = VAT.splitVat(fils, mode.value === 'remove');
-    line('Before VAT: AED ' + VAT.format(r.net));
-    line('VAT 5%: AED ' + VAT.format(r.vat));
-    line('Total with VAT: AED ' + VAT.format(r.gross), 'big');
-  }
-  amount.addEventListener('input', update);
-  mode.addEventListener('change', update);
+const { $, line, total, empty, message, aed, actions, copyButton } = UI;
+
+function update() {
+  const out = $('results'), text = $('amount').value.trim();
+  out.replaceChildren();
+  if (!text) return out.append(empty('Enter an amount to split it into net, VAT and total.'));
+  const fils = MONEY.toFils(text);
+  if (fils === null) return out.append(message('Enter a number with up to 2 decimals.', 'error'));
+  const r = VAT.splitVat(fils, document.querySelector('[name=mode]:checked').value === 'remove');
+  out.append(line('Before VAT', aed(r.net)), line('VAT at 5%', aed(r.vat)), total('Total with VAT', aed(r.gross)));
+  out.append(actions(copyButton('Copy figures', 'Before VAT: ' + aed(r.net) + '\nVAT 5%: ' + aed(r.vat) + '\nTotal with VAT: ' + aed(r.gross))));
+}
+
+$('amount').addEventListener('input', update);
+document.querySelectorAll('[name=mode]').forEach((radio) => radio.addEventListener('change', update));
+$('example').addEventListener('click', () => { $('amount').value = '2,625.00'; update(); });
 </script>
 </body>
 </html>

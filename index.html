@@ -3,17 +3,81 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Free UAE tools: gratuity calculator, VAT calculator, VAT return summary and bank reconciliation.">
-<title>UAE Finance Tools</title>
+<title>UAE finance tools</title>
+<meta name="description" content="Free UAE tools: corporate tax, VAT, gratuity, bank reconciliation, invoice ageing, prepayments and amounts in words. Runs in your browser.">
+<meta name="theme-color" content="#12352a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="UAE finance tools">
+<meta property="og:description" content="Free UAE tools: corporate tax, VAT, gratuity, bank reconciliation, invoice ageing, prepayments and amounts in words. Runs in your browser.">
+<meta property="og:url" content="https://ledger-lantern.github.io/uae-finance-tools/">
+<meta property="og:image" content="https://ledger-lantern.github.io/uae-finance-tools/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<h1>UAE Finance Tools</h1>
-<p>Free tools for employees, small businesses and bookkeepers. Your figures and files stay in your browser.</p>
-<a class="card" href="gratuity.html"><strong>Gratuity calculator</strong><br>Estimate your end of service pay.</a>
-<a class="card" href="vat-calculator.html"><strong>VAT calculator</strong><br>Add 5% VAT, or take it out of a total.</a>
-<a class="card" href="vat-summary.html"><strong>VAT return summary</strong><br>Turn a list of sales and purchases into VAT201 style boxes.</a>
-<a class="card" href="reconcile.html"><strong>Bank reconciliation</strong><br>Match a bank statement to your books and see what is missing.</a>
-<p><small>Working aids only, not legal or tax advice.</small></p>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+  <a class="brand" href="index.html"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M9 4.6a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 7.4h10l-1.3-2.6H8.3z" fill="currentColor"/><rect x="7.3" y="8.4" width="9.4" height="10.2" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 10.4c1.7 1.8 2.3 3.1 2.3 4.2a2.3 2.3 0 0 1-4.6 0c0-1.1.6-2.4 2.3-4.2z" fill="#eeb54a"/><path d="M6.2 20h11.6v1.8H6.2z" fill="currentColor"/></svg><span>UAE finance tools</span></a>
+  <a class="source" href="https://github.com/ledger-lantern/uae-finance-tools">Code on GitHub</a>
+</div></header>
+<main id="main" class="wrap">
+<div class="hero">
+  <div>
+    <h1>Tax, gratuity and bookkeeping tools for the UAE</h1>
+    <p class="lead">Eight free tools for employees, business owners and accountants. Everything is worked out in your browser, so nothing you type or open is uploaded.</p>
+  </div>
+  <section class="sheet slip" aria-label="Quick VAT calculation">
+    <label for="amount">Try it: an amount before VAT (AED)</label>
+    <input id="amount" inputmode="decimal" autocomplete="off" value="1,000.00">
+    <div id="results" aria-live="polite">
+      <div class="line"><span>VAT at 5%</span><span class="value">AED 50.00</span></div>
+      <div class="total"><span class="label">Total with VAT</span><span class="value">AED 1,050.00</span></div>
+    </div>
+    <p><a href="vat-calculator.html">Open the VAT calculator</a></p>
+  </section>
+</div>
+<section class="group" aria-labelledby="tax">
+  <h2 id="tax">Tax</h2>
+  <ul>
+    <li><a href="corporate-tax.html">Corporate tax estimator</a><p>Tax on profit at 0% and 9%, with Small Business Relief.</p><span class="needs">Your year’s figures</span></li>
+    <li><a href="vat-calculator.html">VAT calculator</a><p>Add 5% VAT to an amount, or take it out of a total.</p><span class="needs">One amount</span></li>
+    <li><a href="vat-summary.html">VAT return summary</a><p>Total your sales and purchases into VAT201 style boxes.</p><span class="needs">A CSV file</span></li>
+  </ul>
+</section>
+<section class="group" aria-labelledby="pay">
+  <h2 id="pay">Pay</h2>
+  <ul>
+    <li><a href="gratuity.html">Gratuity calculator</a><p>End of service pay for private sector expatriates.</p><span class="needs">Salary and two dates</span></li>
+  </ul>
+</section>
+<section class="group" aria-labelledby="bookkeeping">
+  <h2 id="bookkeeping">Bookkeeping</h2>
+  <ul>
+    <li><a href="reconcile.html">Bank reconciliation</a><p>Match a bank statement to your books and see what is missing.</p><span class="needs">Two CSV files</span></li>
+    <li><a href="ageing.html">Invoice ageing</a><p>See who owes you money and how late it is.</p><span class="needs">A CSV file</span></li>
+    <li><a href="prepayment.html">Prepayment schedule</a><p>Spread rent, insurance or a licence fee over its months.</p><span class="needs">Amount and two dates</span></li>
+    <li><a href="words.html">Amount in words</a><p>Write out an amount for a cheque, invoice or receipt.</p><span class="needs">One amount</span></li>
+  </ul>
+</section>
+</main>
+<footer class="site-foot"><div class="wrap">
+  <p>Your figures and files stay in your browser. Nothing is uploaded.</p>
+  <p>These tools give estimates to help you check your work. They are not legal or tax advice. Tax and labour rules were last checked in December 2026.</p>
+  <p>Free and open source under the MIT licence: <a href="https://github.com/ledger-lantern/uae-finance-tools">code on GitHub</a>.</p>
+</div></footer>
+<script src="money.js"></script>
+<script src="vat.js"></script>
+<script src="app.js"></script>
+<script>
+const { $, line, total, message, aed } = UI;
+$('amount').addEventListener('input', () => {
+  const out = $('results'), fils = MONEY.toFils($('amount').value);
+  out.replaceChildren();
+  if (fils === null) return out.append(message('Enter a number with up to 2 decimals.', 'error'));
+  const r = VAT.splitVat(fils, false);
+  out.append(line('VAT at 5%', aed(r.vat)), total('Total with VAT', aed(r.gross)));
+});
+</script>
 </body>
 </html>
