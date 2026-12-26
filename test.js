@@ -60,6 +60,11 @@ assert.strictEqual(MONEY.parseAmount('(26.25)'), -2625);
 assert.strictEqual(MONEY.toFils('-0'), 0);
 assert.strictEqual(MONEY.parseDate('29/02/2028') - MONEY.parseDate('2028-02-28'), 1);
 assert.strictEqual(MONEY.parseDate('2027-02-29'), null);
+assert.strictEqual(MONEY.parseDate('05-Jan-2026'), MONEY.parseDate('2026-01-05'));
+assert.strictEqual(MONEY.parseDate('5 January 2026'), MONEY.parseDate('2026-01-05'));
+assert.strictEqual(MONEY.parseDate('31-DEC-2026'), MONEY.parseDate('2026-12-31'));
+assert.strictEqual(MONEY.parseDate('31-Feb-2026'), null);
+assert.strictEqual(MONEY.parseDate('05-Foo-2026'), null);
 
 const { estimate } = require('./corporate-tax');
 const ct = (o) => estimate(Object.assign({ revenue: '5,000,000', profit: '1,000,000' }, o));

@@ -22,9 +22,9 @@
       const name = get('customer');
       if (!name) return fail('customer is blank.');
       const issued = MONEY.parseDate(get('date'));
-      if (issued === null) return fail('date must be YYYY-MM-DD or DD/MM/YYYY.');
+      if (issued === null) return fail('date must be YYYY-MM-DD, DD/MM/YYYY or DD-Mon-YYYY.');
       const due = get('due_date') ? MONEY.parseDate(get('due_date')) : issued + terms;
-      if (due === null) return fail('due_date must be YYYY-MM-DD or DD/MM/YYYY.');
+      if (due === null) return fail('due_date must be YYYY-MM-DD, DD/MM/YYYY or DD-Mon-YYYY.');
       const amount = MONEY.parseAmount(get('amount'));
       if (amount === null) return fail('amount is not a number with up to 2 decimals.');
       const paid = get('paid') ? MONEY.parseAmount(get('paid')) : 0;

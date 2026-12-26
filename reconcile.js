@@ -17,7 +17,7 @@
       const get = (name) => (has(name) ? (cells[header.indexOf(name)] || '').trim() : '');
       const fail = (msg) => errors.push(label + ' line ' + (i + 2) + ': ' + msg);
       const day = toDay(get('date'));
-      if (day === null) return fail('date must be YYYY-MM-DD or DD/MM/YYYY.');
+      if (day === null) return fail('date must be YYYY-MM-DD, DD/MM/YYYY or DD-Mon-YYYY.');
       let amount;
       if (has('amount')) amount = toAmount(get('amount'));
       else {

@@ -36,7 +36,7 @@ Each CSV tool has a sample file you can copy.
 
 **Invoice ageing** ([sample-invoices.csv](sample-invoices.csv)): `customer`, `invoice`, `date`, `amount`; `due_date` and `paid` are optional.
 
-Dates are `YYYY-MM-DD` or `DD/MM/YYYY`.
+Dates are `YYYY-MM-DD`, `DD/MM/YYYY` or `DD-Mon-YYYY` (such as `05-Jan-2026` or `5 January 2026`).
 
 ## Use the calculations in your own code
 
