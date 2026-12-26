@@ -1,13 +1,19 @@
 /* Sorts unpaid invoices into age bands by days past the due date. All money is held in fils. */
 (function (root) {
   const MONEY = typeof require !== 'undefined' ? require('./money') : root.MONEY;
-  const BANDS = ['Not yet due', '1–30 days', '31–60 days', '61–90 days', 'Over 90 days'];
-  const bandFor = (days) => (days <= 0 ? 0 : days <= 30 ? 1 : days <= 60 ? 2 : days <= 90 ? 3 : 4);
+  const LIMITS = [30, 60, 90];
+  const labelsFor = (l) => ['Not yet due', `1–${l[0]} days`, `${l[0] + 1}–${l[1]} days`, `${l[1] + 1}–${l[2]} days`, `Over ${l[2]} days`];
+  const BANDS = labelsFor(LIMITS);
+  const bandFor = (days, l) => (days <= 0 ? 0 : days <= l[0] ? 1 : days <= l[1] ? 2 : days <= l[2] ? 3 : 4);
 
-  function ageing(text, asOfText, termsDays) {
+  function ageing(text, asOfText, termsDays, limits) {
     const errors = [], warnings = [];
     const asOf = MONEY.parseDate(asOfText);
     if (asOf === null) return { errors: ['Choose the date to age the invoices at.'], warnings };
+    const lim = limits === undefined ? LIMITS : limits;
+    if (!Array.isArray(lim) || lim.length !== 3 || !lim.every((n) => Number.isInteger(n) && n >= 1) || !(lim[0] < lim[1] && lim[1] < lim[2])) {
+      return { errors: ['Age band limits must be three whole numbers of days, each larger than the one before.'], warnings };
+    }
     const terms = Number.isInteger(termsDays) && termsDays >= 0 ? termsDays : 30;
 
     let table;
@@ -36,7 +42,7 @@
       if (amount > 0 && open < 0) warnings.push('Line ' + line + ': more was paid than the invoice amount.');
 
       const days = asOf - due;
-      const band = bandFor(days);
+      const band = bandFor(days, lim);
       if (!customers.has(name)) customers.set(name, { name, bands: [0, 0, 0, 0, 0], total: 0 });
       const entry = customers.get(name);
       entry.bands[band] += open;
@@ -54,12 +60,13 @@
     overdue.sort((a, b) => b.days - a.days || b.amount - a.amount);
     const bands = [0, 1, 2, 3, 4].map((i) => list.reduce((sum, c) => sum + c.bands[i], 0));
     const total = bands.reduce((a, b) => a + b, 0);
-    return { errors, warnings, customers: list, bands, total, overdue };
+    return { errors, warnings, customers: list, bands, labels: labelsFor(lim), limits: lim, total, overdue };
   }
 
   function toCsv(result) {
     const row = (name, bands, total) => [name, ...bands.map(MONEY.csvNumber), MONEY.csvNumber(total)].join(',');
-    return ['customer,not_yet_due,days_1_30,days_31_60,days_61_90,over_90_days,total']
+    const l = result.limits;
+    return [['customer', 'not_yet_due', `days_1_${l[0]}`, `days_${l[0] + 1}_${l[1]}`, `days_${l[1] + 1}_${l[2]}`, `over_${l[2]}_days`, 'total'].join(',')]
       .concat(result.customers.map((c) => row(MONEY.csvText(c.name), c.bands, c.total)))
       .concat([row('"Total"', result.bands, result.total)])
       .join('\n') + '\n';
