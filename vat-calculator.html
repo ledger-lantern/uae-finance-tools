@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UAE VAT Calculator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p><a href="index.html">&larr; All tools</a></p>
+<h1>UAE VAT Calculator (5%)</h1>
+<label for="amount">Amount (AED)</label>
+<input id="amount" inputmode="decimal" placeholder="1,000.00">
+<label for="mode">The amount</label>
+<select id="mode">
+  <option value="add">does not include VAT yet</option>
+  <option value="remove">already includes VAT</option>
+</select>
+<div id="out" aria-live="polite"></div>
+<script src="vat.js"></script>
+<script>
+  const amount = document.getElementById('amount');
+  const mode = document.getElementById('mode');
+  const out = document.getElementById('out');
+  function update() {
+    out.replaceChildren();
+    if (!amount.value.trim()) return;
+    const fils = VAT.toFils(amount.value);
+    const line = (text, cls) => { const p = document.createElement('p'); p.textContent = text; if (cls) p.className = cls; out.append(p); };
+    if (fils === null) return line('Enter a number with up to 2 decimals.', 'error');
+    const r = VAT.splitVat(fils, mode.value === 'remove');
+    line('Before VAT: AED ' + VAT.format(r.net));
+    line('VAT 5%: AED ' + VAT.format(r.vat));
+    line('Total with VAT: AED ' + VAT.format(r.gross), 'big');
+  }
+  amount.addEventListener('input', update);
+  mode.addEventListener('change', update);
+</script>
+</body>
+</html>

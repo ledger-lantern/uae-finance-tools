@@ -117,6 +117,16 @@
   const format = (fils) => (fils < 0 ? '-' : '') +
     (Math.abs(fils) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-  const api = { summarise, parseCsv, toFils, format, LABELS, COLUMNS };
+  // Splits an amount at 5%: inclusive=true means VAT is already inside the amount.
+  function splitVat(fils, inclusive) {
+    if (inclusive) {
+      const vat = Math.sign(fils) * Math.round(Math.abs(fils) * 5 / 105);
+      return { net: fils - vat, vat, gross: fils };
+    }
+    const vat = fivePercent(fils);
+    return { net: fils, vat, gross: fils + vat };
+  }
+
+  const api = { summarise, parseCsv, toFils, format, splitVat, LABELS, COLUMNS };
   if (typeof module !== 'undefined') module.exports = api; else root.VAT = api;
 })(this);

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UAE Gratuity Calculator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p><a href="index.html">&larr; All tools</a></p>
+<h1>UAE Gratuity Calculator</h1>
+<p>For full-time expatriate employees in the private sector.</p>
+<form id="form">
+  <label for="basic">Last monthly basic salary (AED, without allowances)</label>
+  <input id="basic" inputmode="decimal" required>
+  <label for="start">Start date</label>
+  <input id="start" type="date" required>
+  <label for="end">Last working day</label>
+  <input id="end" type="date" required>
+  <label for="unpaid">Unpaid leave or absence (days)</label>
+  <input id="unpaid" type="number" min="0" step="1" value="0">
+  <p><button type="submit">Calculate</button></p>
+</form>
+<div id="out" aria-live="polite"></div>
+<h2>How it is worked out</h2>
+<ul>
+  <li>Nothing is due before one full year of continuous service.</li>
+  <li>21 days of basic pay for each of the first five years, then 30 days for each year after. Part years count in proportion.</li>
+  <li>One day of pay is taken as monthly basic salary divided by 30.</li>
+  <li>The total is limited to two years' wage, applied here to basic salary.</li>
+  <li>Unpaid days do not count as service.</li>
+</ul>
+<p>It does not cover UAE nationals, DIFC or ADGM employees, domestic workers, part-time or job-share contracts, or anyone enrolled in a savings scheme that replaces gratuity. Other calculators may differ slightly in how they count part years.</p>
+<p><small>An estimate only, not legal advice. Check with MOHRE or your employer. Source: <a href="https://u.ae/en/information-and-services/jobs/Sector-of-employment/employment-in-the-private-sector/end-of-service-benefits-for-employees-in-the-private-sector">u.ae, end of service benefits</a>.</small></p>
+<script src="vat.js"></script>
+<script src="gratuity.js"></script>
+<script>
+  document.getElementById('form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const value = (id) => document.getElementById(id).value;
+    const out = document.getElementById('out');
+    out.replaceChildren();
+    const line = (text, cls) => { const p = document.createElement('p'); p.textContent = text; if (cls) p.className = cls; out.append(p); };
+    const r = GRATUITY.calculate({ basic: value('basic'), start: value('start'), end: value('end'), unpaidDays: value('unpaid') });
+    if (r.error) return line(r.error, 'error');
+    const service = 'Counted service: ' + r.years + ' years and ' + r.extraDays + ' days.';
+    if (!r.eligible) { line(service); return line('No gratuity is due before one full year.', 'big'); }
+    line('Estimated gratuity: AED ' + VAT.format(r.amount), 'big');
+    line(service + (r.capped ? ' The two year limit applies.' : ''));
+  });
+</script>
+</body>
+</html>

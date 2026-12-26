@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bank Reconciliation</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p><a href="index.html">&larr; All tools</a></p>
+<h1>Bank Reconciliation</h1>
+<p>Choose two CSV files. Each needs a <code>date</code> column and either <code>amount</code> (money in positive, money out negative) or <code>money_in</code> and <code>money_out</code>. A <code>description</code> column is optional. Dates are YYYY-MM-DD or DD/MM/YYYY.</p>
+<p>Examples: <a href="sample-bank.csv" download>sample-bank.csv</a> and <a href="sample-books.csv" download>sample-books.csv</a></p>
+<label for="bank">Bank statement</label>
+<input type="file" id="bank" accept=".csv,text/csv">
+<label for="books">Your books</label>
+<input type="file" id="books" accept=".csv,text/csv">
+<label for="days">Match entries up to this many days apart</label>
+<input type="number" id="days" min="0" step="1" value="3">
+<div id="messages" aria-live="polite"></div>
+<div id="result"></div>
+<p><small>Matches need the same amount. Check the matched list too: two equal amounts can be paired wrongly.</small></p>
+<script src="vat.js"></script>
+<script src="reconcile.js"></script>
+<script>
+  const el = (tag, text, cls) => {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (cls) node.className = cls;
+    return node;
+  };
+  function table(title, heads, rows, result) {
+    result.append(el('h2', title + ' (' + rows.length + ')'));
+    if (!rows.length) return;
+    const wrap = el('div', undefined, 'scroll'), t = el('table'), head = el('tr');
+    heads.forEach((h) => head.append(el('th', h, h.startsWith('Amount') ? 'num' : '')));
+    t.append(head);
+    rows.forEach((cells) => {
+      const tr = el('tr');
+      cells.forEach((c, i) => tr.append(el('td', c, heads[i].startsWith('Amount') ? 'num' : '')));
+      t.append(tr);
+    });
+    wrap.append(t); result.append(wrap);
+  }
+  async function run() {
+    const bank = document.getElementById('bank').files[0], books = document.getElementById('books').files[0];
+    const messages = document.getElementById('messages'), result = document.getElementById('result');
+    messages.replaceChildren(); result.replaceChildren();
+    if (!bank || !books) return;
+    const days = document.getElementById('days').value;
+    const out = RECON.reconcile(await bank.text(), await books.text(), days === '' ? 3 : Number(days));
+    if (out.errors.length) return out.errors.forEach((m) => messages.append(el('p', m, 'error')));
+    result.append(el('p', 'Bank total AED ' + VAT.format(out.totals.bank) + ', books total AED ' + VAT.format(out.totals.books) + ', difference AED ' + VAT.format(out.totals.difference) + '.'));
+    const link = el('a', 'Download results (CSV)');
+    link.href = URL.createObjectURL(new Blob([RECON.toCsv(out)], { type: 'text/csv' }));
+    link.download = 'reconciliation.csv';
+    result.append(link);
+    const one = (x) => [x.date, x.description, VAT.format(x.amount)];
+    table('In the bank, not in your books', ['Date', 'Description', 'Amount (AED)'], out.bankOnly.map(one), result);
+    table('In your books, not in the bank', ['Date', 'Description', 'Amount (AED)'], out.booksOnly.map(one), result);
+    table('Matched', ['Amount (AED)', 'Bank date', 'Bank description', 'Books date', 'Books description'],
+      out.matched.map((m) => [VAT.format(m.bank.amount), m.bank.date, m.bank.description, m.books.date, m.books.description]), result);
+  }
+  ['bank', 'books', 'days'].forEach((id) => document.getElementById(id).addEventListener('change', run));
+</script>
+</body>
+</html>
