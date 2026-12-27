@@ -3,14 +3,14 @@
   const MONEY = typeof require !== 'undefined' ? require('./money') : root.MONEY;
   const { parseCsv, parseDate: toDay, parseAmount: toAmount, csvText: cell } = MONEY;
 
-  function load(text, label) {
+  function load(text, label, debitIsIn) {
     const errors = [], items = [];
     let rows;
     try { rows = parseCsv(text); } catch (e) { return { errors: [label + ': ' + e.message], items }; }
     const header = (rows.shift() || []).map((h) => h.trim().toLowerCase());
     const has = (name) => header.includes(name);
-    if (!has('date') || !(has('amount') || (has('money_in') && has('money_out')))) {
-      return { errors: [label + ': needs a date column, and either amount or both money_in and money_out.'], items };
+    if (!has('date') || !(has('amount') || (has('money_in') && has('money_out')) || (has('debit') && has('credit')))) {
+      return { errors: [label + ': needs a date column, and either amount, both money_in and money_out, or both debit and credit.'], items };
     }
     rows.forEach((cells, i) => {
       if (cells.every((c) => c.trim() === '')) return;
@@ -21,7 +21,9 @@
       let amount;
       if (has('amount')) amount = toAmount(get('amount'));
       else {
-        const moneyIn = get('money_in'), moneyOut = get('money_out');
+        const useDebit = !has('money_in');
+        const moneyIn = get(useDebit ? (debitIsIn ? 'debit' : 'credit') : 'money_in');
+        const moneyOut = get(useDebit ? (debitIsIn ? 'credit' : 'debit') : 'money_out');
         const a = moneyIn === '' ? 0 : toAmount(moneyIn), b = moneyOut === '' ? 0 : toAmount(moneyOut);
         amount = (moneyIn === '' && moneyOut === '') || a === null || b === null || a < 0 || b < 0 ? null : a - b;
       }
@@ -35,7 +37,7 @@
   const words = (text) => new Set((text.toLowerCase().match(/[a-z0-9]{3,}/g) || []));
 
   function reconcile(bankText, booksText, tolerance) {
-    const bank = load(bankText, 'Bank file'), books = load(booksText, 'Books file');
+    const bank = load(bankText, 'Bank file', false), books = load(booksText, 'Books file', true);
     const errors = bank.errors.concat(books.errors);
     if (errors.length) return { errors };
     const days = Number.isInteger(tolerance) && tolerance >= 0 ? tolerance : 3;
