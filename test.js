@@ -52,6 +52,11 @@ assert.strictEqual(reconcile(two, two, 3).matched.every((m) => m.bank.day === m.
 assert.strictEqual(reconcile('date,amount\n2026-01-01,100', 'date,amount\n2026-01-09,100', 3).matched.length, 0);
 assert.ok(reconcile('date,amount\n31/02/2026,1', two).errors.length);
 assert.ok(toCsv(reconcile('date,description,amount\n2026-01-01,=SUM(A1),1', two)).includes(`"'=SUM(A1)"`));
+const dc = reconcile('date,debit,credit\n2026-01-01,,100\n2026-01-02,40,', 'date,debit,credit\n2026-01-01,100,\n2026-01-02,,40', 3);
+assert.deepStrictEqual(dc.errors, []);
+assert.strictEqual(dc.matched.length, 2, 'debit/credit mean opposite things in bank and books');
+assert.deepStrictEqual(dc.matched.map((m) => m.bank.amount), [10000, -4000]);
+assert.ok(reconcile('date,debit\n2026-01-01,1', two).errors.length);
 console.log('All new tests passed');
 
 const MONEY = require('./money');
